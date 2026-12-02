@@ -51,7 +51,6 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
-  text-transform: uppercase;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }

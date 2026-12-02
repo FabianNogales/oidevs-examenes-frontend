@@ -16,8 +16,16 @@ import { Button } from '@/shared/components/ui/Button/Button'
 import { ButtonLink } from '@/shared/components/ui/Button/ButtonLink'
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import type { ExportColumn } from '@/shared/utils/listReport'
 
 import styles from './TeacherSubjectStudentsPage.module.css'
+
+const ENROLLMENT_EXPORT_COLUMNS: readonly ExportColumn<StudentEnrollment>[] = [
+  { header: 'Código SIS', value: (student) => student.sis },
+  { header: 'Estudiante', value: (student) => student.fullName },
+  { header: 'Estado', value: (student) => student.status },
+]
 
 const titleId = 'subject-students-title'
 
@@ -131,6 +139,9 @@ export function TeacherSubjectStudentsPage() {
                 : 'Estudiantes de la materia',
             },
           ]}
+          actions={loaded ? <ListExportActions title={`Estudiantes inscritos en ${loaded.name}`} columns={ENROLLMENT_EXPORT_COLUMNS}
+            details={[`Código: ${loaded.code ?? 'No disponible'}`, `Periodo: ${loaded.academicManagement}`]}
+            disabled={isLoading || Boolean(studentsError)} load={async () => students} /> : undefined}
         />
 
         {!loaded ? (

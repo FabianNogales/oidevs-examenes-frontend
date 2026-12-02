@@ -37,8 +37,8 @@ export function HomePage({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             <Heading level={1} className={styles.heroTitle}>
-              <span>SISTEMA DE CONTROL</span>
-              <strong>DE EXÁMENES MASIVOS</strong>
+              <span>Sistema de control</span>
+              <strong>de exámenes masivos</strong>
             </Heading>
 
             <Text

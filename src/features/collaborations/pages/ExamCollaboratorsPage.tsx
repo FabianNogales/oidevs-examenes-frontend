@@ -20,6 +20,17 @@ import { PageContainer } from '@/shared/components/ui/PageContainer/PageContaine
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
 import pageStyles from '@/features/exams/pages/TeacherExamsPage.module.css'
 import styles from './Collaborations.module.css'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { searchDetail, type ExportColumn } from '@/shared/utils/listReport'
+import type { ExamCollaborator as ExportCollaborator } from '../types/collaboration.types'
+
+const COLLABORATOR_EXPORT_COLUMNS: readonly ExportColumn<ExportCollaborator>[] = [
+  { header: 'Colaborador', value: (item) => item.display_name },
+  { header: 'CI', value: (item) => item.identity_number },
+  { header: 'Correo', value: (item) => item.email },
+  { header: 'Asignado el', value: (item) => item.assigned_at ? new Date(item.assigned_at).toLocaleString('es-BO', { timeZone: 'America/La_Paz' }) : '' },
+  { header: 'Asignado por', value: (item) => item.assigned_by_name },
+]
 
 const titleId = 'exam-collaborators-title'
 
@@ -77,6 +88,9 @@ function ExamCollaboratorsContent({ examId }: { examId: string | undefined }) {
             { label: 'Mis exámenes', to: '/teacher/exams' },
             { label: 'Colaboradores' },
           ]}
+          actions={exam ? <ListExportActions title="Reporte de colaboradores temporales" columns={COLLABORATOR_EXPORT_COLUMNS}
+            details={[`Examen: ${exam.name}`, exam.subject_name ? `Materia: ${exam.subject_name}` : '', searchDetail(query)]}
+            disabled={list.loading || Boolean(list.error)} load={async () => filtered} /> : undefined}
         />
         <section className={`${pageStyles.content} ${pageStyles.contentFull}`}>
           {isLoading ? (

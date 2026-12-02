@@ -25,6 +25,12 @@ import {
 } from './types'
 import styles from '@/features/portal-shared/components/portalShared.module.css'
 import categoryStyles from './categories.module.css'
+import type { ExportColumn } from '@/shared/utils/listReport'
+
+const CATEGORY_EXPORT_COLUMNS: readonly ExportColumn<ManagedCategory>[] = [
+  { header: 'Nombre', value: (item) => item.name },
+  { header: 'Estado', value: (item) => (item.is_active ? 'Activa' : 'Inactiva') },
+]
 
 const columns: readonly TableColumnDef<PortalRow<ManagedCategory>>[] = [
   { id: 'name', header: 'Nombre', width: '60%', cell: ({ item }) => item.name },
@@ -171,6 +177,8 @@ export function AdminCategoriesPage({ catalog }: { catalog: CategoryCatalog }) {
         onCreate={() => setSelected({ category: null })}
         createLabel="Crear categoría"
         viewActionLabel="Gestionar"
+        exportColumns={CATEGORY_EXPORT_COLUMNS}
+        exportDetails={state ? [`Estado: ${state === 'active' ? 'Activas' : 'Inactivas'}`] : []}
         filterLayout="inline"
         filters={
           <label className={`${styles.field} ${categoryStyles.stateFilter}`}>

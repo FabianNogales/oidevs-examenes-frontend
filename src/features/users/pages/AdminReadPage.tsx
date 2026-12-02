@@ -9,6 +9,8 @@ import type { AuditEvent, Career, ReadPage as PageResult, ReadQuery } from '@/fe
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
 import { auditActionLabel, auditContextRows, auditEntityLabel } from '../utils/auditPresentation'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
 
 function AuditContext({ title, context }: { title: string; context: AuditEvent['old_context'] }) {
   const rows = auditContextRows(context)
@@ -17,8 +19,8 @@ function AuditContext({ title, context }: { title: string; context: AuditEvent['
     : <p>No hay información adicional registrada para este momento del evento.</p>}</section>
 }
 
-function ReadPage<T extends BaseTableEntity & { id: number }>({ title, label, columns, list, detail, renderDetail, searchable = false, description }: {
-  title: string; label: string; columns: readonly TableColumnDef<T>[]; list: (query: ReadQuery, signal: AbortSignal) => Promise<PageResult<T>>;
+function ReadPage<T extends BaseTableEntity & { id: number }>({ title, label, columns, exportColumns, list, detail, renderDetail, searchable = false, description }: {
+  title: string; label: string; columns: readonly TableColumnDef<T>[]; exportColumns: readonly ExportColumn<T>[]; list: (query: ReadQuery, signal: AbortSignal) => Promise<PageResult<T>>;
   detail: (id: number, signal: AbortSignal) => Promise<T>; renderDetail: (entry: T) => ReactNode; searchable?: boolean; description?: string;
 }) {
   const [query, setQuery] = useState({ page: 1, search: '', version: 0 })
@@ -68,14 +70,29 @@ function ReadPage<T extends BaseTableEntity & { id: number }>({ title, label, co
     </PortalDialog>}
   </>
   return <PageContainer>
-    <PageHeader title={title} description={description} breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: title }]} />
+    <PageHeader title={title} description={description} breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: title }]}
+      actions={<ListExportActions title={`Reporte de ${title.toLowerCase()}`} columns={exportColumns} details={[searchDetail(query.search)]}
+        load={() => collectAllPages<T>(async (page) => {
+          const value = await list({ page, search: query.search }, new AbortController().signal)
+          return { data: value.data, lastPage: value.meta.last_page }
+        })} />} />
     {content}
   </PageContainer>
 }
 
 const careerColumns: readonly TableColumnDef<Career>[] = [
   { id: 'code', header: 'Código', accessorKey: 'code' }, { id: 'name', header: 'Carrera', accessorKey: 'name' },
-  { id: 'status', header: 'Estado', accessorKey: 'status' },
+  { id: 'status', header: 'Estado', cell: (row) => statusLabel(row.status, true) },
+]
+const careerExport: readonly ExportColumn<Career>[] = [
+  { header: 'Código', value: (row) => row.code }, { header: 'Carrera', value: (row) => row.name },
+  { header: 'Estado', value: (row) => statusLabel(row.status, true) },
+]
+const auditExport: readonly ExportColumn<AuditEvent>[] = [
+  { header: 'Evento', value: (row) => row.id }, { header: 'Actor (ID)', value: (row) => row.actor_id ?? 'No registrado' },
+  { header: 'Acción', value: (row) => auditActionLabel(row.action) },
+  { header: 'Registro relacionado', value: (row) => `${auditEntityLabel(row.entity_type)} · ${row.entity_id ?? 'Sin ID individual'}` },
+  { header: 'Fecha', value: (row) => row.created_at ? new Date(row.created_at).toLocaleString('es-BO', { timeZone: 'America/La_Paz' }) : 'No registrada' },
 ]
 const auditColumns: readonly TableColumnDef<AuditEvent>[] = [
   { id: 'id', header: 'Evento', accessorKey: 'id' }, { id: 'actor', header: 'Actor (ID)', cell: (row) => row.actor_id ?? 'No registrado' },
@@ -84,9 +101,9 @@ const auditColumns: readonly TableColumnDef<AuditEvent>[] = [
 ]
 
 export function AdminReadPage({ kind }: { kind: 'careers' | 'audit-logs' }) {
-  return kind === 'careers' ? <ReadPage<Career> title="Carreras" label="carreras" columns={careerColumns} list={listCareers} detail={readCareer} searchable
+  return kind === 'careers' ? <ReadPage<Career> title="Carreras" label="carreras" columns={careerColumns} exportColumns={careerExport} list={listCareers} detail={readCareer} searchable
     description="Consulta del catálogo. Incluye carreras activas e inactivas."
-    renderDetail={(row) => <dl><dt>Código</dt><dd>{row.code}</dd><dt>Nombre</dt><dd>{row.name}</dd><dt>Estado</dt><dd>{row.status === 'ACTIVE' ? 'Activa' : 'Inactiva'}</dd></dl>} /> : <ReadPage<AuditEvent> title="Auditoría" description="Consulta las acciones registradas y sus responsables. El total cuenta eventos, no registros únicos: una operación puede generar varios eventos." label="eventos" columns={auditColumns} list={listAuditEvents} detail={readAuditEvent}
+    renderDetail={(row) => <dl><dt>Código</dt><dd>{row.code}</dd><dt>Nombre</dt><dd>{row.name}</dd><dt>Estado</dt><dd>{row.status === 'ACTIVE' ? 'Activa' : 'Inactiva'}</dd></dl>} /> : <ReadPage<AuditEvent> title="Auditoría" description="Consulta las acciones registradas y sus responsables. El total cuenta eventos, no registros únicos: una operación puede generar varios eventos." label="eventos" columns={auditColumns} exportColumns={auditExport} list={listAuditEvents} detail={readAuditEvent}
     renderDetail={(row) => <><dl><dt>Evento</dt><dd>{row.id}</dd><dt>Actor (ID)</dt><dd>{row.actor_id ?? 'No registrado'}</dd>
       <dt>Acción</dt><dd>{auditActionLabel(row.action)}</dd><dt>Registro relacionado</dt><dd>{auditEntityLabel(row.entity_type)} · {row.entity_id ?? 'Sin ID individual'}</dd>
       <dt>Fecha</dt><dd>{row.created_at ? new Date(row.created_at).toLocaleString('es-BO', { timeZone: 'America/La_Paz' }) : 'No registrada'}</dd></dl>

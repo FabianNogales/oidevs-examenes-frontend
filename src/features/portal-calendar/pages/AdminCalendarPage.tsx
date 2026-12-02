@@ -18,6 +18,17 @@ import { useCalendarResource } from '../hooks/useCalendarResource'
 import type { AdminPortalEvent, EventStatus, EventVisibility } from '../types/calendar.types'
 import { boliviaInput, eventDateLabel } from '../utils/calendarDates'
 import styles from './portalCalendar.module.css'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, type ExportColumn } from '@/shared/utils/listReport'
+
+const EVENT_EXPORT_COLUMNS: readonly ExportColumn<AdminPortalEvent>[] = [
+  { header: 'Título', value: (event) => event.title },
+  { header: 'Fecha y horario', value: (event) => eventDateLabel(event) },
+  { header: 'Categoría', value: (event) => event.category.name },
+  { header: 'Lugar', value: (event) => event.location ?? '' },
+  { header: 'Estado', value: (event) => STATUS_LABELS[event.status] ?? event.status },
+  { header: 'Visibilidad', value: (event) => VISIBILITY_LABELS[event.visibility] ?? event.visibility },
+]
 
 // DataTable reserves `status` for ACTIVE/INACTIVE. Keep the calendar state separately.
 type EventRow = Omit<AdminPortalEvent, 'status'> & { eventStatus: EventStatus }
@@ -131,6 +142,24 @@ export function AdminCalendarPage() {
       heading.current?.focus()
   }, [list.loading])
   const meta = visible?.meta
+  const exportEvents = () =>
+    collectAllPages(async (page) => {
+      const result = await getAdminEvents({
+        page,
+        per_page: 100,
+        search: query.search,
+        ...(query.status ? { status: query.status as EventStatus } : {}),
+        ...(query.category ? { category_id: Number(query.category) } : {}),
+        ...(query.visibility ? { visibility: query.visibility as EventVisibility } : {}),
+      })
+      return { data: result.data, lastPage: result.meta.last_page }
+    })
+  const exportDetails = [
+    query.status ? `Estado: ${STATUS_LABELS[query.status as EventStatus] ?? query.status}` : '',
+    query.category ? `Categoría: ${categories.data?.find((item) => String(item.id) === query.category)?.name ?? query.category}` : '',
+    query.visibility ? `Visibilidad: ${VISIBILITY_LABELS[query.visibility as EventVisibility] ?? query.visibility}` : '',
+    searchDetail(query.search),
+  ].filter(Boolean)
   const rows = (visible?.data ?? []).map(({ status, ...event }) => ({
     ...event,
     eventStatus: status,
@@ -141,7 +170,10 @@ export function AdminCalendarPage() {
       <PageHeader title="Gestión del calendario" titleRef={heading} focusableTitle
         description="Eventos institucionales públicos y privados."
         breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: 'Gestión del calendario' }]}
-        actions={canManage ? <div className={styles.headerActionGroup}>
+        actions={<div className={styles.headerActionGroup}>
+          <ListExportActions title="Reporte de eventos del calendario" columns={EVENT_EXPORT_COLUMNS}
+            load={exportEvents} details={exportDetails} />
+          {canManage ? <>
           <ButtonLink variant="secondary" className={styles.categoriesLink}
             to="/admin/portal/events/categories">
             Gestionar categorías
@@ -155,7 +187,8 @@ export function AdminCalendarPage() {
           >
             Crear evento
           </Button>
-        </div> : undefined} />
+          </> : null}
+        </div>} />
       {categories.loading ? (
         <p role="status">Cargando categorías…</p>
       ) : categories.error ? (

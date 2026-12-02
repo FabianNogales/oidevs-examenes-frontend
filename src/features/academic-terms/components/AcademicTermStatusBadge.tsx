@@ -12,7 +12,7 @@ export function AcademicTermStatusBadge({
         status === 'ACTIVE' ? styles.successBadge : styles.inactiveBadge
       }
     >
-      {status === 'ACTIVE' ? 'ACTIVO' : 'INACTIVO'}
+      {status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
     </span>
   )
 }

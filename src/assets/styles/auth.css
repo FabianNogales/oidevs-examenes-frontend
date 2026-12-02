@@ -182,7 +182,6 @@
   margin: 0 0 var(--space-6);
   font: var(--type-h1);
   color: var(--color-text-primary);
-  text-transform: uppercase;
   letter-spacing: -0.02em;
 }
 

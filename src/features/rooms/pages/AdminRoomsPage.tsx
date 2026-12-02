@@ -1,5 +1,9 @@
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
+import { getAdminRooms } from '../api/adminRoomsApi'
+import type { Room as ExportRoom } from '../types/room.types'
 import { useCallback, useState } from 'react'
 import { Button } from '@/shared/components/ui/Button/Button'
 import { ButtonLink } from '@/shared/components/ui/Button/ButtonLink'
@@ -21,6 +25,15 @@ import type {
   RoomStatus,
 } from '../types/room.types'
 import styles from './AdminRoomsPage.module.css'
+
+const ROOM_EXPORT_COLUMNS: readonly ExportColumn<ExportRoom>[] = [
+  { header: 'Código', value: (room) => room.code },
+  { header: 'Nombre', value: (room) => room.name },
+  { header: 'Ubicación', value: (room) => room.location },
+  { header: 'Piso', value: (room) => room.floor },
+  { header: 'Capacidad', value: (room) => room.capacity },
+  { header: 'Estado', value: (room) => statusLabel(room.status, true) },
+]
 
 export function AdminRoomsPage() {
   const { user } = useAuth()
@@ -97,6 +110,12 @@ export function AdminRoomsPage() {
         ]}
         actions={
           <>
+            <ListExportActions title="Reporte de aulas" columns={ROOM_EXPORT_COLUMNS}
+              details={[searchDetail(query.search), query.status ? `Estado: ${statusLabel(query.status, true)}` : '']}
+              load={() => collectAllPages<ExportRoom>(async (page) => {
+                const result = await getAdminRooms({ ...query, page }, new AbortController().signal)
+                return { data: result.data, lastPage: result.meta.last_page }
+              })} />
             {access.isAdministrator && <ButtonLink to="/admin/rooms/import">+ Importar aulas (CSV)</ButtonLink>}
             {access.canCreate && <Button onClick={() => setSelection({ mode: 'create' })}>
               + Registrar aula

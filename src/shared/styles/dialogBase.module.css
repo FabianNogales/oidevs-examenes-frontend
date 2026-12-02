@@ -38,7 +38,6 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .header h2 {

@@ -259,7 +259,6 @@
   font: var(--type-small);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.03em;
-  text-transform: uppercase;
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
 }

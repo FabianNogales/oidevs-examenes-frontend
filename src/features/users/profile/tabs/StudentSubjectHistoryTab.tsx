@@ -98,7 +98,7 @@ export function StudentSubjectHistoryTab({ entity }: ProfileTabComponentProps) {
       <DataCardGrid
         fields={cardFields}
         getCardConfig={(item) => ({
-          badgeLabel: 'MATERIA',
+          badgeLabel: 'Materia',
           title: item.subjectName,
           headline: { label: 'Código', value: item.subjectCode },
           splitLeft: { label: 'Grupo', value: `Grupo ${item.groupCode}` },

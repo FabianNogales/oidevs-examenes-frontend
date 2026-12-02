@@ -10,6 +10,10 @@ import {
 } from '@/features/exams/api/examManagementApi'
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, type ExportColumn } from '@/shared/utils/listReport'
+import { getManagedExams, type ManagedExam } from '../api/examManagementApi'
+import { examDisplayStatus, examStatusLabel } from '../utils/examDisplayStatus'
 import { Dropdown } from '@/shared/components/ui/Dropdown'
 import { SearchBar } from '@/shared/components/ui/SearchBar'
 import management from './ExamManagement.module.css'
@@ -17,6 +21,21 @@ import management from './ExamManagement.module.css'
 import styles from './TeacherExamsPage.module.css'
 
 const titleId = 'teacher-exams-title'
+
+const EVALUATION_LABELS: Record<string, string> = { partial: 'Parcial', final: 'Final', makeup: 'Segunda instancia', recovery: 'Recuperatorio' }
+const VIEW_LABELS: Record<string, string> = { upcoming: 'Próximos y en curso', past: 'Anteriores', cancelled: 'Cancelados', all: 'Todos' }
+const EXAM_EXPORT_COLUMNS: readonly ExportColumn<ManagedExam>[] = [
+  { header: 'Examen', value: (exam) => exam.name },
+  { header: 'Código', value: (exam) => exam.subject_code },
+  { header: 'Materia', value: (exam) => exam.subject_name },
+  { header: 'Periodo', value: (exam) => exam.academic_term_name },
+  { header: 'Tipo', value: (exam) => EVALUATION_LABELS[String(exam.evaluation_type ?? '')] ?? exam.evaluation_type },
+  { header: 'Fecha', value: (exam) => exam.exam_date },
+  { header: 'Hora', value: (exam) => exam.start_time?.slice(0, 5) },
+  { header: 'Duración (min)', value: (exam) => exam.duration_minutes },
+  { header: 'Aula', value: (exam) => exam.room ? `${exam.room.code} ${exam.room.name}` : '' },
+  { header: 'Estado', value: (exam) => examStatusLabel(examDisplayStatus(exam)) },
+]
 
 export function TeacherExamsPage() {
   const [params, setParams] = useSearchParams()
@@ -56,6 +75,12 @@ export function TeacherExamsPage() {
             { label: 'Inicio', to: '/' },
             { label: 'Mis exámenes' },
           ]}
+          actions={<ListExportActions title="Reporte de mis exámenes" columns={EXAM_EXPORT_COLUMNS}
+            details={[`Mostrar: ${VIEW_LABELS[view] ?? view}`, searchDetail(search)]}
+            load={() => collectAllPages<ManagedExam>(async (nextPage) => {
+              const result = await getManagedExams({ view, search, page: nextPage }, new AbortController().signal)
+              return { data: result.data, lastPage: result.meta.last_page }
+            })} />}
         />
         <section className={`${styles.content} ${styles.contentFull}`}>
           <div className={management.filters}>

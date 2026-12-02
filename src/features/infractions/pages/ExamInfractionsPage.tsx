@@ -12,6 +12,20 @@ import {
 import type { Infraction } from '../types/infraction.types'
 import styles from '@/features/incidents/pages/Incidents.module.css'
 import { InvalidExamPage } from '@/features/exams/components/InvalidExamPage'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, type ExportColumn } from '@/shared/utils/listReport'
+import { getInfractions } from '../api/infractionsApi'
+
+const INFRACTION_EXPORT_COLUMNS: readonly ExportColumn<Infraction>[] = [
+  { header: 'N.º', value: (item) => item.id },
+  { header: 'Tipo', value: (item) => INFRACTION_TYPE_LABELS[item.type] ?? item.type },
+  { header: 'Código SIS', value: (item) => item.student.sis_code },
+  { header: 'Estudiante', value: (item) => `${item.student.last_names} ${item.student.first_names}` },
+  { header: 'Estado', value: (item) => INFRACTION_STATUS_LABELS[item.status] ?? item.status },
+  { header: 'Fecha', value: (item) => formatIncidentDate(item.occurred_at) },
+  { header: 'Descripción', value: (item) => item.description },
+  { header: 'Reportado por', value: (item) => item.reported_by.name },
+]
 
 type Row = Omit<Infraction, 'status'> & {
   infraction_status: Infraction['status']
@@ -67,6 +81,12 @@ export function InfractionRecords({
       exam={response?.exam}
       title="Infracciones del examen"
     >
+      <ListExportActions title="Reporte de infracciones" columns={INFRACTION_EXPORT_COLUMNS}
+        details={[response?.exam ? `Examen: ${response.exam.name}` : '', response?.exam ? `Materia: ${response.exam.subject_name}` : '']}
+        load={() => collectAllPages<Infraction>(async (nextPage) => {
+          const result = await getInfractions(examId, nextPage)
+          return { data: result.data, lastPage: result.meta.last_page }
+        })} />
       <p className={styles.note}>
         Una infracción reportada no está confirmada. Los cambios de estado
         requieren una decisión autorizada y conservan su historial.

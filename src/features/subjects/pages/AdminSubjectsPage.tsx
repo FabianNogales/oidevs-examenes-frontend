@@ -1,5 +1,8 @@
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
+import { getAdminSubjects } from '../api/adminSubjectsApi'
 import { useCallback, useState } from 'react'
 import { Snackbar } from '@/shared/components/Snackbar'
 import { useAuth } from '@/features/auth/hooks/useAuth'
@@ -28,6 +31,13 @@ const INITIAL_QUERY: SubjectsQuery = {
   status: '',
   career_id: '',
 }
+
+const SUBJECT_EXPORT_COLUMNS: readonly ExportColumn<AdminSubject>[] = [
+  { header: 'Código', value: (subject) => subject.code },
+  { header: 'Materia', value: (subject) => subject.name },
+  { header: 'Carreras', value: (subject) => subject.careers.map((career) => career.name).join(', ') },
+  { header: 'Estado', value: (subject) => statusLabel(subject.status, true) },
+]
 
 export function AdminSubjectsPage() {
   const { user } = useAuth()
@@ -88,6 +98,13 @@ export function AdminSubjectsPage() {
         ]}
         actions={
           <>
+            <ListExportActions title="Reporte de materias" columns={SUBJECT_EXPORT_COLUMNS}
+              details={[searchDetail(query.search), query.status ? `Estado: ${statusLabel(query.status, true)}` : '',
+                query.career_id ? `Carrera: ${careers.careers.find((career) => String(career.id) === query.career_id)?.name ?? query.career_id}` : '']}
+              load={() => collectAllPages<AdminSubject>(async (page) => {
+                const result = await getAdminSubjects({ ...query, page }, new AbortController().signal)
+                return { data: result.data, lastPage: result.meta.last_page }
+              })} />
             {access.isAdministrator && <ButtonLink to="/admin/subjects/import">
               + Importar materias (CSV)
             </ButtonLink>}

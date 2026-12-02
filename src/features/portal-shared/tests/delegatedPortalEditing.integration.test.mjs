@@ -215,7 +215,7 @@ test('delegated calendar keeps the existing table and categories dependency with
   }) })
   const ui = component(c, 'features/portal-calendar/pages/AdminCalendarPage.tsx', 'AdminCalendarPage')
   await ui.ready()
-  assert.equal(find(ui.tree, 'PageHeader').props.actions, undefined)
+  assert.doesNotMatch(textContent(ui.tree), /Crear evento/)
   assert.doesNotMatch(textContent(ui.tree), /Gestionar categorías/)
   const table = nodes(ui.tree, (node) => node.type === 'table')[0]
   table.props.onViewProfile(event)

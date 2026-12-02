@@ -10,14 +10,25 @@ import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
 import { getPermissions, getRole, getRoles, type ManagedRole, type RolePermission } from '../api/rolesApi'
 import { RoleEditorDialog } from '../components/RoleEditorDialog'
 import styles from '../components/RoleManagement.module.css'
+import { roleLabel } from '@/features/users/api/adminUsersApi'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
 
 const columns: readonly TableColumnDef<ManagedRole>[] = [
-  { id: 'name', header: 'Rol', accessorKey: 'name' },
+  { id: 'name', header: 'Rol', cell: (role) => roleLabel(role.name) },
   { id: 'type', header: 'Tipo', cell: (role) => <Badge className={styles.cellBadge} tone={role.is_protected ? 'info' : 'accent'} size="sm">
     {role.is_protected ? 'Base protegido' : 'Personalizado'}</Badge> },
   { id: 'status', header: 'Estado', cell: (role) => <Badge className={styles.cellBadge} tone={role.status === 'ACTIVE' ? 'success' : 'neutral'} size="sm">
     {role.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}</Badge> },
   { id: 'permissions', header: 'Permisos configurados', cell: (role) => role.is_protected ? 'Reglas actuales del sistema' : role.permission_keys.length },
+]
+
+const exportColumns = (permissions: RolePermission[]): readonly ExportColumn<ManagedRole>[] => [
+  { header: 'Rol', value: (role) => roleLabel(role.name) },
+  { header: 'Tipo', value: (role) => role.is_protected ? 'Base protegido' : 'Personalizado' },
+  { header: 'Estado', value: (role) => statusLabel(role.status) },
+  { header: 'Permisos', value: (role) => role.is_protected ? 'Reglas actuales del sistema'
+    : role.permission_keys.map((key) => permissions.find((permission) => permission.key === key)?.label ?? key).join(', ') },
 ]
 
 export function AdminRolesPage() {
@@ -57,6 +68,9 @@ export function AdminRolesPage() {
     <PageHeader title="Roles y permisos" description="Administra el catálogo de roles personalizados. Las asignaciones a cuentas se gestionan por separado."
       breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: 'Roles y permisos' }]}
       actions={<div className={styles.toolbar}>
+        <ListExportActions title="Reporte de roles y permisos" columns={exportColumns(permissions)} details={[searchDetail(search)]}
+          disabled={loading || !!error}
+          load={async () => roles.filter((role) => role.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()))} />
         <ButtonLink variant="secondary" to="/admin/users/assignments">Asignar o retirar roles de una cuenta</ButtonLink>
         <Button disabled={loading || opening || !!error} onClick={() => setSelected({ role: null })}>Crear rol personalizado</Button>
       </div>} />

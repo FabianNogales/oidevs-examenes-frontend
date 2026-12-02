@@ -8,6 +8,18 @@ import { useExpulsions } from '../hooks/useExpulsionQuery'
 import type { Expulsion } from '../types/expulsion.types'
 import styles from '@/features/incidents/pages/Incidents.module.css'
 import { InvalidExamPage } from '@/features/exams/components/InvalidExamPage'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, type ExportColumn } from '@/shared/utils/listReport'
+import { getExpulsions } from '../api/expulsionsApi'
+
+const EXPULSION_EXPORT_COLUMNS: readonly ExportColumn<Expulsion>[] = [
+  { header: 'Código SIS', value: (v) => v.student.sis_code },
+  { header: 'Estudiante', value: (v) => `${v.student.last_names} ${v.student.first_names}` },
+  { header: 'Motivo', value: (v) => v.reason },
+  { header: 'Fecha', value: (v) => formatIncidentDate(v.expelled_at) },
+  { header: 'Registrado por', value: (v) => v.expelled_by.name },
+  { header: 'Infracción relacionada', value: (v) => v.infraction ? `#${v.infraction.id}` : '' },
+]
 type Row = Omit<Expulsion, 'status'> & { expulsion_status: Expulsion['status'] }
 const columns: TableColumnDef<Row>[] = [
   {
@@ -50,6 +62,12 @@ export function ExpulsionRecords({
       exam={response?.exam}
       title="Expulsiones del examen"
     >
+      <ListExportActions title="Reporte de expulsiones" columns={EXPULSION_EXPORT_COLUMNS}
+        details={[response?.exam ? `Examen: ${response.exam.name}` : '', response?.exam ? `Materia: ${response.exam.subject_name}` : '']}
+        load={() => collectAllPages<Expulsion>(async (nextPage) => {
+          const result = await getExpulsions(examId, nextPage)
+          return { data: result.data, lastPage: result.meta.last_page }
+        })} />
       <p className={styles.note}>
         Las expulsiones conservan los registros de asistencia, las infracciones
         y los antecedentes del estudiante.

@@ -11,6 +11,15 @@ import { getTeacherDashboardErrorMessage } from '@/features/home/api/teacherDash
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
 import styles from './TeacherSubjectsPage.module.css'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { statusLabel, type ExportColumn } from '@/shared/utils/listReport'
+
+const SUBJECT_EXPORT_COLUMNS: readonly ExportColumn<Subject>[] = [
+  { header: 'Código', value: (subject) => subject.code },
+  { header: 'Materia', value: (subject) => subject.name },
+  { header: 'Periodo', value: (subject) => subject.academicManagement },
+  { header: 'Estado', value: (subject) => statusLabel(subject.offeringStatus ?? 'ACTIVE', true) },
+]
 
 const titleId = 'teacher-subjects-title'
 
@@ -94,6 +103,9 @@ export function TeacherSubjectsPage({
             { label: 'Inicio', to: '/' },
             { label: 'Mis materias' },
           ]}
+          actions={<ListExportActions title="Reporte de mis materias" columns={SUBJECT_EXPORT_COLUMNS}
+            details={[period ? `Periodo: ${period}` : 'Periodo: todos']} disabled={isLoading || Boolean(errorMessage)}
+            load={async () => visibleSubjects} />}
         />
         <section className={styles.content}>
           {isLoading ? <SubjectsSkeleton /> : null}

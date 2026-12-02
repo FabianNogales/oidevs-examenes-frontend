@@ -13,6 +13,20 @@ import { AttendanceActivity } from '../components/AttendanceActivity'
 import type { AttendanceQuery } from '../types/attendance.types'
 import styles from './Attendance.module.css'
 import { InvalidExamPage } from '@/features/exams/components/InvalidExamPage'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, type ExportColumn } from '@/shared/utils/listReport'
+import type { AttendanceStudent } from '../types/attendance.types'
+
+const VIEW_LABELS: Record<AttendanceQuery['view'], string> = { all: 'Todos', registered: 'Con ingreso', pending: 'Pendientes' }
+const ATTENDANCE_EXPORT_COLUMNS: readonly ExportColumn<AttendanceStudent>[] = [
+  { header: 'Código SIS', value: (s) => s.sis_code },
+  { header: 'CI', value: (s) => s.identity_number },
+  { header: 'Apellidos', value: (s) => s.last_names },
+  { header: 'Nombres', value: (s) => s.first_names },
+  { header: 'Asistencia', value: (s) => s.attendance_status === 'SERVER_CONFIRMED' ? 'Confirmada por servidor' : 'Pendiente de ingreso' },
+  { header: 'Fecha y hora de ingreso', value: (s) => s.entry ? new Date(s.entry.entered_at).toLocaleString('es-BO', { timeZone: 'America/La_Paz' }) : 'Sin ingreso válido' },
+  { header: 'Método', value: (s) => s.entry?.verification_method === 'QR' ? 'QR' : s.entry ? 'Manual' : '' },
+]
 
 // U3.4c: header and container come from PageHeader/PageContainer (Incidents.module.css unchanged).
 const titleId = 'attendance-title'
@@ -65,6 +79,13 @@ function Followup({ examId }: { examId: number }) {
             { label: 'Mis exámenes', to: '/teacher/exams' },
             { label: 'Asistencia' },
           ]}
+          actions={<ListExportActions title="Reporte de asistencia" columns={ATTENDANCE_EXPORT_COLUMNS}
+            details={[r?.exam.name ? `Examen: ${r.exam.name}` : '', `Mostrar: ${VIEW_LABELS[query.view] ?? query.view}`,
+              r?.selected_list ? `Lista: ${r.selected_list.name}` : '', searchDetail(query.search)]}
+            load={() => collectAllPages<AttendanceStudent>(async (nextPage) => {
+              const result = await getAttendanceStudents(examId, { ...query, page: nextPage })
+              return { data: result.data, lastPage: result.meta.last_page }
+            })} />}
         />
         <ExamIncidentNavigation examId={examId} />
         <div className={styles.toolbar}>

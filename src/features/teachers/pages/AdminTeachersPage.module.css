@@ -30,7 +30,6 @@
   font-size: 0.7rem;
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .pageHeader h1 {
@@ -289,7 +288,6 @@
   font-size: 0.65rem;
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 .detailGrid dd {

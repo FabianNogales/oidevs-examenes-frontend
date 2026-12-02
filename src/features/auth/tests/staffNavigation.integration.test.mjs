@@ -139,7 +139,7 @@ test('Home renders existing public content for staff with no operational permiss
   const h = setup()
   const { HomePage } = h.load('features/home/pages/HomePage.tsx')
   const tree = h.render(() => HomePage({}))
-  assert.match(textContent(tree), /SISTEMA DE CONTROL/)
+  assert.match(textContent(tree), /Sistema de control/)
   assert.equal(nodes(tree, (node) => node.type === 'Navigate').length, 0)
   assert.equal(component(tree, 'TeacherUpcomingExamsSection'), undefined)
   assert.deepEqual(h.navigation, [])

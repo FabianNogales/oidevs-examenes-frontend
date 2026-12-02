@@ -71,7 +71,7 @@ export interface DataCardSplitField {
 }
 
 export interface DataCardShowcaseConfig {
-  /** Etiqueta de la píldora superior derecha (por defecto 'MATERIA') */
+  /** Etiqueta de la píldora superior derecha (por defecto 'Materia') */
   badgeLabel?: string
   /** Variante de color de la píldora superior derecha (por defecto 'accent') */
   badgeTone?: 'accent' | 'success' | 'neutral'

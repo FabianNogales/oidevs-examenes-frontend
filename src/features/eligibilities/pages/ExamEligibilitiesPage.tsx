@@ -31,6 +31,20 @@ import { PageContainer } from '@/shared/components/ui/PageContainer/PageContaine
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
 import { Dropdown } from '@/shared/components/ui/Dropdown'
 import styles from './Eligibilities.module.css'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { searchDetail, type ExportColumn } from '@/shared/utils/listReport'
+import { ELIGIBILITY_LABELS as EXPORT_ELIGIBILITY_LABELS } from '../utils/eligibilityDisplay'
+
+const ELIGIBILITY_EXPORT_COLUMNS: readonly ExportColumn<ExamEligibility>[] = [
+  { header: 'Código SIS', value: (item) => item.sis_code },
+  { header: 'CI', value: (item) => item.identity_number },
+  { header: 'Apellidos', value: (item) => item.last_names },
+  { header: 'Nombres', value: (item) => item.first_names },
+  { header: 'Estado', value: (item) => EXPORT_ELIGIBILITY_LABELS[item.status] ?? item.status },
+  { header: 'Motivo', value: (item) => item.reason },
+  { header: 'Observaciones', value: (item) => item.observations },
+  { header: 'Evaluado por', value: (item) => item.evaluated_by },
+]
 
 // Page heading id (the table section already uses exam-eligibilities-title).
 const titleId = 'eligibilities-page-title'
@@ -152,6 +166,9 @@ function ExamEligibilitiesContent({ examId }: { examId: number }) {
           ]}
           actions={
             <div className={styles.headerActions}>
+              <ListExportActions title="Reporte de habilitaciones" columns={ELIGIBILITY_EXPORT_COLUMNS}
+                details={[`Examen: ${examLabel}`, statusFilter !== 'ALL' ? `Estado: ${EXPORT_ELIGIBILITY_LABELS[statusFilter]}` : '', searchDetail(query)]}
+                disabled={list.loading || Boolean(list.error)} load={async () => filtered} />
               <Link
                 className={styles.automationButton}
                 to={`/teacher/exams/${examId}/eligibilities/automatic${originSearch}`}

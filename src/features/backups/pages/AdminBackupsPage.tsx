@@ -20,6 +20,8 @@ import {
   submitBackupDownload,
 } from '../api/backupDownload'
 import styles from './AdminBackupsPage.module.css'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, type ExportColumn } from '@/shared/utils/listReport'
 
 const labels: Record<BackupState, string> = {
   QUEUED: 'En espera',
@@ -43,6 +45,22 @@ const bytes = (value: number | null) =>
   value === null
     ? '—'
     : `${(value / 1_000_000).toLocaleString('es-BO', { maximumFractionDigits: 2 })} MB`
+
+const BACKUP_EXPORT_COLUMNS: readonly ExportColumn<Backup>[] = [
+  { header: 'Fecha y hora', value: (row) => date(row.requested_at) },
+  { header: 'Administrador', value: (row) => row.requester },
+  { header: 'Archivo', value: (row) => row.filename },
+  { header: 'Tamaño', value: (row) => bytes(row.bytes) },
+  { header: 'Tipo', value: () => 'Manual completo' },
+  { header: 'Estado', value: (row) => labels[row.state] },
+  { header: 'Verificado', value: (row) => date(row.verified_at) },
+]
+
+const loadAllBackups = () =>
+  collectAllPages(async (page) => {
+    const result = await listBackups(page, new AbortController().signal)
+    return { data: result.data, lastPage: result.meta.last_page }
+  })
 
 export function AdminBackupsPage() {
   const [query, setQuery] = useState({ page: 1, version: 0 })
@@ -244,6 +262,8 @@ export function AdminBackupsPage() {
       breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: 'Respaldos' }]}
       actions={
         <>
+          <ListExportActions title="Reporte de respaldos" columns={BACKUP_EXPORT_COLUMNS}
+            load={loadAllBackups} />
           <Button
             variant="secondary"
             onClick={refresh}

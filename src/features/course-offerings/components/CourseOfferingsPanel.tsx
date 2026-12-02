@@ -7,6 +7,20 @@ import { CourseOfferingsTable } from './CourseOfferingsTable'
 import { OfferingRecordDialog } from './OfferingRecordDialog'
 import type { CourseOfferingStatus } from '../types/courseOffering.types'
 import styles from '../pages/AdminCourseOfferingsPage.module.css'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
+import { getCourseOfferings } from '../api/courseOfferingsApi'
+import type { CourseOffering } from '../types/courseOffering.types'
+
+const OFFERING_EXPORT_COLUMNS: readonly ExportColumn<CourseOffering>[] = [
+  { header: 'Periodo', value: (offering) => offering.academic_term.name },
+  { header: 'Código', value: (offering) => offering.subject.code },
+  { header: 'Materia', value: (offering) => offering.subject.name },
+  { header: 'Docente', value: (offering) => `${offering.teacher.last_names} ${offering.teacher.first_names}` },
+  { header: 'Inscritos', value: (offering) => offering.enrollments_count },
+  { header: 'Exámenes', value: (offering) => offering.exams_count },
+  { header: 'Estado', value: (offering) => statusLabel(offering.status, true) },
+]
 
 export function CourseOfferingsPanel({
   teacherId,
@@ -165,6 +179,15 @@ function OfferingCatalog({
           </label>
         </div>
       </div>
+      <ListExportActions title={teacherId ? 'Reporte de materias del docente' : 'Reporte de materias asignadas a docentes'}
+        columns={OFFERING_EXPORT_COLUMNS}
+        details={[searchDetail(search), termId ? `Periodo: ${periods.find((period) => String(period.id) === termId)?.name ?? termId}` : 'Periodo: todos',
+          status ? `Estado: ${statusLabel(status, true)}` : '']}
+        load={() => collectAllPages<CourseOffering>(async (nextPage) => {
+          const result = await getCourseOfferings({ page: nextPage, search, status, academic_term_id: termId, teacher_id: teacherId },
+            new AbortController().signal)
+          return { data: result.data, lastPage: result.meta.last_page }
+        })} />
       <p className={styles.hint}>
         Cada asignación vincula un docente, una materia y un periodo. Las
         asignaciones inactivas conservan su historial.

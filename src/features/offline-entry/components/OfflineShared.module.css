@@ -23,7 +23,6 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   margin: 0 0 var(--space-2);
 }

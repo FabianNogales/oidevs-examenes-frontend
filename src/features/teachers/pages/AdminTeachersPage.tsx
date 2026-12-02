@@ -1,4 +1,6 @@
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 
 import { useEffect, useState, useRef, useCallback, type FormEvent } from 'react'
@@ -98,6 +100,15 @@ function validateTeacherForm(values: TeacherFormValues): TeacherFieldErrors {
 
   return errors
 }
+
+const TEACHER_EXPORT_COLUMNS: readonly ExportColumn<Teacher>[] = [
+  { header: 'Código institucional', value: (teacher) => teacher.institutional_code },
+  { header: 'Apellidos', value: (teacher) => teacher.last_names },
+  { header: 'Nombres', value: (teacher) => teacher.first_names },
+  { header: 'CI', value: (teacher) => teacher.identity_number },
+  { header: 'Correo', value: (teacher) => teacher.email },
+  { header: 'Estado', value: (teacher) => statusLabel(teacher.status) },
+]
 
 const TEACHER_COLUMNS: readonly TableColumnDef<Teacher>[] = [
   {
@@ -333,6 +344,11 @@ export function AdminTeachersPage() {
         <PageHeader title="Gestión de docentes" eyebrow="Administración" description="Consulta y administra los docentes registrados en el sistema EIDA."
           breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: 'Docentes', to: '/admin/teachers' }, { label: 'Gestionar docentes' }]}
           actions={<div className={styles.headerActions}>
+            <ListExportActions title="Reporte de docentes" columns={TEACHER_EXPORT_COLUMNS} details={[searchDetail(searchTerm)]}
+              load={() => collectAllPages<Teacher>(async (page) => {
+                const result = await getAdminTeachers({ page, perPage: 100, search: searchTerm })
+                return { data: result.teachers, lastPage: result.meta.last_page }
+              })} />
             <Link className={styles.assignButton} to="/admin/teachers/assignments">
               Asignación de materias
             </Link>

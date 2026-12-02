@@ -64,7 +64,7 @@ function buildFallbackShowcaseConfig<T extends BaseTableEntity>(
       : ''
 
     return {
-      badgeLabel: 'MATERIA',
+      badgeLabel: 'Materia',
       title: record.subjectName,
       headline: subjectCode ? { label: 'Código', value: subjectCode } : undefined,
       splitLeft: groupCode
@@ -95,7 +95,7 @@ function buildFallbackShowcaseConfig<T extends BaseTableEntity>(
   }))
 
   return {
-    badgeLabel: resolvedFields[0]?.label?.toUpperCase() ?? 'REGISTRO',
+    badgeLabel: resolvedFields[0]?.label ?? 'Registro',
     title: resolvedFields[0]?.value ?? `#${String(item.id)}`,
     headline: resolvedFields[1]?.value,
     splitLeft: resolvedFields[2]
@@ -211,7 +211,7 @@ export function DataCardItem<T extends BaseTableEntity>({
         <div className={styles.cardBadgeSlot}>
           <span className={`${styles.cardCategoryPill} ${badgeToneClass}`}>
             {config.badgeIcon }
-            <span>{config.badgeLabel ?? 'MATERIA'}</span>
+            <span>{config.badgeLabel ?? 'Materia'}</span>
           </span>
         </div>
       </div>

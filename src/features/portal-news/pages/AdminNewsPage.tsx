@@ -19,6 +19,7 @@ import {
 } from '@/features/portal-shared/api/portalApi'
 import { usePortalResource } from '@/features/portal-shared/hooks/usePortalResource'
 import { getAdminNews, getNewsCategories, listAdminNews } from '../api/newsApi'
+import type { ExportColumn } from '@/shared/utils/listReport'
 import {
   NEWS_STATUS_LABELS,
   type AdminNews,
@@ -184,6 +185,14 @@ function NewsDialog({
   )
 }
 
+const NEWS_EXPORT_COLUMNS: readonly ExportColumn<AdminNewsSummary>[] = [
+  { header: 'Título', value: (item) => item.title },
+  { header: 'Categoría', value: (item) => item.category?.name ?? 'Sin categoría' },
+  { header: 'Estado', value: (item) => NEWS_STATUS_LABELS[item.status] ?? item.status },
+  { header: 'Publicado', value: (item) => item.published_at ? new Date(item.published_at).toLocaleString('es-BO', { timeZone: 'America/La_Paz' }) : '' },
+  { header: 'Resumen', value: (item) => item.summary },
+]
+
 export function AdminNewsPage() {
   const { user, notify } = useAuth()
   const { isAdministrator: canManage } = getPortalAccess(user, 'news')
@@ -223,6 +232,9 @@ export function AdminNewsPage() {
         onSelect={(id) => setSelected({ id })}
         onCreate={canManage ? () => setSelected({ id: null }) : undefined}
         createLabel="Crear noticia"
+        exportColumns={NEWS_EXPORT_COLUMNS}
+        exportDetails={[status ? `Estado: ${NEWS_STATUS_LABELS[status as NewsStatus] ?? status}` : '',
+          category ? `Categoría: ${activeCategories.find((item) => String(item.id) === category)?.name ?? category}` : '']}
         headerActions={canManage ? (
           <ButtonLink variant="secondary" size="sm" className={adminStyles.categoriesLink}
             to="/admin/portal/news/categories">

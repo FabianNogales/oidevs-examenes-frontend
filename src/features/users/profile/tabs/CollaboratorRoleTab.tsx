@@ -178,7 +178,7 @@ export function CollaboratorRoleTab({ entity }: ProfileTabComponentProps) {
         key={selectedTab}
         fields={cardFields}
         getCardConfig={(item) => ({
-          badgeLabel: 'COLABORADOR',
+          badgeLabel: 'Colaborador',
           title: item.subjectName,
           headline: { label: 'Código', value: item.subjectCode },
           splitLeft: { label: 'Grupo', value: `Grupo ${item.groupCode}` },

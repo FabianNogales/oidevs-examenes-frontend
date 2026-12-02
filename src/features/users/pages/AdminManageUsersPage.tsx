@@ -28,6 +28,8 @@ import tableStyles from '@/shared/components/DataTable/DataTable.module.css'
 import styles from './AdminManageUsersPage.module.css'
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
 
 const PER_PAGE = 10
 
@@ -94,6 +96,16 @@ export function AdminManageUsersPage() {
   const path = useLocation().pathname
   return path === '/admin/users/history' ? <AdminUserHistoryPage /> : <ManageAccounts rolesView={path === '/admin/users/assignments'} />
 }
+
+const USER_EXPORT_COLUMNS: readonly ExportColumn<AdminUserItem>[] = [
+  { header: 'Nombres', value: (row) => row.first_names },
+  { header: 'Apellidos', value: (row) => row.last_names },
+  { header: 'Correo', value: (row) => row.email },
+  { header: 'CI', value: (row) => row.identity_number },
+  { header: 'Código institucional', value: (row) => row.institutional_code },
+  { header: 'Roles', value: (row) => row.role_label },
+  { header: 'Estado', value: (row) => statusLabel(row.status, true) },
+]
 
 export function ManageAccounts({ rolesView = false }: { rolesView?: boolean } = {}) {
   const { user: currentUser, notify } = useAuth()
@@ -246,7 +258,15 @@ export function ManageAccounts({ rolesView = false }: { rolesView?: boolean } = 
           { label: 'Usuarios', to: '/admin/users/manage' },
           { label: rolesView ? 'Asignar roles a cuentas' : 'Gestionar usuarios' },
         ]}
-        actions={!rolesView ? <Button onClick={() => setCreatingStaff(true)}>Crear cuenta de personal</Button> : undefined}
+        actions={<>
+          <ListExportActions title={rolesView ? 'Reporte de roles por cuenta' : 'Reporte de usuarios'} columns={USER_EXPORT_COLUMNS}
+            details={[searchDetail(searchTerm)]}
+            load={() => collectAllPages<AdminUserItem>(async (page) => {
+              const result = await getAdminUsers({ page, perPage: 100, search: searchTerm })
+              return { data: result.users, lastPage: result.meta.last_page }
+            })} />
+          {!rolesView ? <Button onClick={() => setCreatingStaff(true)}>Crear cuenta de personal</Button> : null}
+        </>}
       />
 
       <>

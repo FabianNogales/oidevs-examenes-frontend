@@ -1,6 +1,9 @@
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
 import { useCallback, useState } from 'react'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
+import { getAcademicTerms } from '../api/academicTermsApi'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { getHomeRouteForUser } from '@/features/auth/utils/authRoutes'
 import { getModuleAccess } from '@/features/roles/utils/moduleAccess'
@@ -23,6 +26,13 @@ import styles from './AdminAcademicTermsPage.module.css'
 import { Button } from '@/shared/components/ui/Button/Button'
 
 const INITIAL_QUERY: AcademicTermsQuery = { page: 1, search: '', status: '' }
+
+const TERM_EXPORT_COLUMNS: readonly ExportColumn<AcademicTerm>[] = [
+  { header: 'Periodo', value: (term) => term.name },
+  { header: 'Inicio', value: (term) => term.start_date },
+  { header: 'Fin', value: (term) => term.end_date },
+  { header: 'Estado', value: (term) => statusLabel(term.status) },
+]
 
 export function AdminAcademicTermsPage() {
   const { user } = useAuth()
@@ -80,13 +90,19 @@ export function AdminAcademicTermsPage() {
           { label: 'Inicio', to: access.isAdministrator ? '/admin' : home },
           { label: 'Periodos académicos' },
         ]}
-        actions={
-          access.canCreate && <Button
+        actions={<>
+          <ListExportActions title="Reporte de periodos académicos" columns={TERM_EXPORT_COLUMNS}
+            details={[searchDetail(query.search), query.status ? `Estado: ${statusLabel(query.status)}` : '']}
+            load={() => collectAllPages<AcademicTerm>(async (page) => {
+              const result = await getAcademicTerms({ ...query, page }, new AbortController().signal)
+              return { data: result.data, lastPage: result.meta.last_page }
+            })} />
+          {access.canCreate && <Button
             onClick={() => setSelection({ mode: 'create' })}
           >
             + Registrar periodo
-          </Button>
-        }
+          </Button>}
+        </>}
       />
       <ActiveAcademicTermSummary key={activeRevision} />
       <div className={styles.card}>

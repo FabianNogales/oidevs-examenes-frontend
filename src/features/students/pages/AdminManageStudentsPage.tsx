@@ -19,6 +19,8 @@ import tableStyles from '@/shared/components/DataTable/DataTable.module.css'
 import styles from './AdminManageStudentsPage.module.css'
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { PageHeader } from '@/shared/components/ui/PageHeader/PageHeader'
+import { ListExportActions } from '@/shared/components/ListExportActions/ListExportActions'
+import { collectAllPages, searchDetail, statusLabel, type ExportColumn } from '@/shared/utils/listReport'
 
 const PER_PAGE = 10
 
@@ -70,6 +72,17 @@ const STUDENT_COLUMNS: readonly TableColumnDef<StudentRowItem>[] = [
     width: '12%',
     accessorKey: 'status',
   },
+]
+
+const careerName = (career: Student['career']) => typeof career === 'string' ? career : career?.name ?? ''
+const STUDENT_EXPORT_COLUMNS: readonly ExportColumn<StudentRowItem>[] = [
+  { header: 'Código SIS', value: (student) => student.institutional_code },
+  { header: 'Apellidos', value: (student) => student.last_names },
+  { header: 'Nombres', value: (student) => student.first_names },
+  { header: 'CI', value: (student) => student.identity_number },
+  { header: 'Correo institucional', value: (student) => student.email },
+  { header: 'Carrera', value: (student) => careerName(student.career) },
+  { header: 'Estado', value: (student) => statusLabel(student.status) },
 ]
 
 export function AdminManageStudentsPage() {
@@ -187,6 +200,11 @@ export function AdminManageStudentsPage() {
         description="Consulta y administra los estudiantes registrados en el sistema EIDA."
         breadcrumbs={[{ label: 'Inicio', to: '/' }, { label: 'Estudiantes', to: '/admin/students/manage' }, { label: 'Gestionar estudiantes' }]}
         actions={<>
+          <ListExportActions title="Reporte de estudiantes" columns={STUDENT_EXPORT_COLUMNS} details={[searchDetail(searchTerm)]}
+            load={() => collectAllPages<StudentRowItem>(async (page) => {
+              const result = await getAdminStudents({ page, perPage: 100, search: searchTerm })
+              return { data: result.students, lastPage: result.meta.last_page }
+            })} />
           <button type="button" className={styles.secondaryButton} onClick={() => { setCreatedNotice(null); setCreating(true) }}>
             + Registrar estudiante
           </button>

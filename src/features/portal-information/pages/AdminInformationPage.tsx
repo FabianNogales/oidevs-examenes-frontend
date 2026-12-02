@@ -14,11 +14,30 @@ import { usePortalResource } from '@/features/portal-shared/hooks/usePortalResou
 import type { PortalQuery } from '@/features/portal-shared/api/portalApi'
 import { getInformationContent, listInformation } from '@/features/portal-information/api/informationApi'
 import { InformationEditor } from '@/features/portal-information/components/InformationEditor'
-import type { AdminInformation, InformationKind } from '@/features/portal-information/types/information.types'
+import type { AdminInformation, FaqDraft, InformationKind, SectionDraft } from '@/features/portal-information/types/information.types'
 import { PageContainer } from '@/shared/components/ui/PageContainer/PageContainer'
 import { Dropdown } from '@/shared/components/ui/Dropdown/Dropdown'
 import styles from '@/features/portal-shared/components/portalShared.module.css'
 import adminStyles from './adminInformation.module.css'
+import type { ExportColumn } from '@/shared/utils/listReport'
+
+function draftTitle(item: AdminInformation): string {
+  const draft = item.draft as Partial<SectionDraft & FaqDraft>
+  return draft.title ?? draft.question ?? ''
+}
+
+function draftBody(item: AdminInformation): string {
+  const draft = item.draft as Partial<SectionDraft & FaqDraft>
+  return draft.description ?? draft.answer ?? ''
+}
+
+const INFORMATION_EXPORT_COLUMNS: readonly ExportColumn<AdminInformation>[] = [
+  { header: 'Orden', value: (item) => item.draft.sort_order },
+  { header: 'Título o pregunta', value: draftTitle },
+  { header: 'Contenido', value: draftBody },
+  { header: 'Publicado', value: (item) => (item.is_published ? 'Sí' : 'No') },
+  { header: 'Cambios sin publicar', value: (item) => (item.has_unpublished_changes ? 'Sí' : 'No') },
+]
 
 const columns: readonly TableColumnDef<PortalRow<AdminInformation>>[] = [
   {
@@ -222,6 +241,11 @@ export function AdminInformationPage({ initialKind = 'sections' }: { initialKind
             : '+ Crear pregunta frecuente'
         }
         filterLayout="below"
+        exportColumns={INFORMATION_EXPORT_COLUMNS}
+        exportDetails={[
+          kind === 'sections' ? 'Tipo: Información institucional' : 'Tipo: Preguntas frecuentes',
+          published === '' ? '' : `Publicación: ${published === '1' ? 'Publicados' : 'No publicados'}`,
+        ].filter(Boolean)}
         columns={columns}
         version={version}
         load={load}

@@ -19,6 +19,15 @@ import { PageContainer } from '@/shared/components/ui/PageContainer/PageContaine
 import { Dropdown } from '@/shared/components/ui/Dropdown/Dropdown'
 import styles from '@/features/portal-shared/components/portalShared.module.css'
 import adminStyles from './adminServices.module.css'
+import { statusLabel, type ExportColumn } from '@/shared/utils/listReport'
+
+const SERVICE_EXPORT_COLUMNS: readonly ExportColumn<AdminService>[] = [
+  { header: 'Orden', value: (service) => service.display_order },
+  { header: 'Nombre', value: (service) => service.name },
+  { header: 'Descripción', value: (service) => service.description },
+  { header: 'Enlace', value: (service) => service.url },
+  { header: 'Estado', value: (service) => statusLabel(service.status) },
+]
 
 const columns: readonly TableColumnDef<PortalRow<AdminService>>[] = [
   {
@@ -159,6 +168,8 @@ export function AdminServicesPage() {
         version={version}
         onSelect={(id) => setSelected({ id })}
         onCreate={canManage ? () => setSelected({ id: null }) : undefined}
+        exportColumns={SERVICE_EXPORT_COLUMNS}
+        exportDetails={status ? [`Estado: ${statusLabel(status)}`] : []}
         filterLayout="inline"
         filters={
           <>

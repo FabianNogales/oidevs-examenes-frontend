@@ -94,7 +94,7 @@ export function EntryResultPanel({
                     {...enrollmentDisplay(data.enrollment_status)}
                     label={
                       response.result === 'AUTHORIZED'
-                        ? 'INSCRITO'
+                        ? 'Inscrito'
                         : enrollmentDisplay(data.enrollment_status).label
                     }
                   />
@@ -107,7 +107,7 @@ export function EntryResultPanel({
                     {...eligibilityDisplay(data.eligibility_status)}
                     label={
                       response.result === 'AUTHORIZED'
-                        ? 'HABILITADO'
+                        ? 'Habilitado'
                         : eligibilityDisplay(data.eligibility_status).label
                     }
                   />
@@ -120,7 +120,7 @@ export function EntryResultPanel({
                     {...roomDisplay(data.room_status)}
                     label={
                       response.result === 'AUTHORIZED'
-                        ? 'AMBIENTE CORRECTO'
+                        ? 'Ambiente correcto'
                         : roomDisplay(data.room_status).label
                     }
                   />

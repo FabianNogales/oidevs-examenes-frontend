@@ -4,8 +4,8 @@ import type {
 } from '../types/eligibility.types'
 
 export const ELIGIBILITY_LABELS: Record<EligibilityStatus, string> = {
-  ELIGIBLE: 'HABILITADO',
-  INELIGIBLE: 'INHABILITADO',
+  ELIGIBLE: 'Habilitado',
+  INELIGIBLE: 'Inhabilitado',
 }
 
 export function getEligibilityStudentName(student: ExamEligibility): string {

@@ -119,6 +119,21 @@ export async function changeUserRole(id: number, role: UserRoleItem) {
     return result
   } catch (cause) { throw accountError(cause) }
 }
+export async function transferAdministration(id: number, password: string): Promise<AdminUserItem> {
+  try {
+    const { data } = await httpClient.post(`/admin/users/${id}/transfer-administration`, { password })
+    const result = user(data?.data)
+    if (result.id !== id || !result.roles.some((item) => item.name === 'ADMINISTRADOR')) throw new AdminAccountError('Consulta los roles actuales antes de reintentar.')
+    return result
+  } catch (cause) {
+    if (axios.isAxiosError(cause) && cause.response?.status === 422) {
+      const errors = cause.response.data?.errors
+      const message = Array.isArray(errors?.password) ? errors.password[0] : cause.response.data?.message
+      throw new AdminAccountError(typeof message === 'string' ? message : 'Revisa la contraseña.', 422)
+    }
+    throw accountError(cause)
+  }
+}
 export async function getAccountHistory(page = 1, search = '', signal?: AbortSignal): Promise<ReadPage<AccountEvent>> {
   try {
     const { data } = await httpClient.get('/admin/users/history', { params: { page, per_page: 10, search }, signal })
