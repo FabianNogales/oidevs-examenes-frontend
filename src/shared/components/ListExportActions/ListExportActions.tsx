@@ -40,10 +40,10 @@ export function ListExportActions<T>({ title, columns, load, details, disabled }
   return (
     <div className={styles.root} aria-busy={busy !== null}>
       <div className={styles.actions} role="group" aria-label={`Exportar ${title.toLowerCase()}`}>
-        <Button type="button" size="sm" variant="secondary" disabled={disabled || busy !== null} onClick={() => void run('csv')}>
+        <Button type="button" variant="secondary" disabled={disabled || busy !== null} onClick={() => void run('csv')}>
           <Download size={16} aria-hidden="true" /> {busy === 'csv' ? 'Generando…' : 'Exportar CSV'}
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={disabled || busy !== null} onClick={() => void run('pdf')}>
+        <Button type="button" variant="secondary" disabled={disabled || busy !== null} onClick={() => void run('pdf')}>
           <Download size={16} aria-hidden="true" /> {busy === 'pdf' ? 'Generando…' : 'Exportar PDF'}
         </Button>
       </div>
